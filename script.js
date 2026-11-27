@@ -1,164 +1,177 @@
+/* ============================================================
+   EDIT YOUR CONTENT HERE
+   ============================================================ */
+const SITE = {
+  currency: "KES",
 
-const CONFIG = {
-  name: "Miriam Macharia",
-  roles: ["Web Developer"],   // words that type out in the hero
-  intro: "I develop websitess and design them.",
-  photo: "My photo.jpeg",                       // YOUR PHOTO, e.g. "photos/me.jpg"
-  about: "I am Miriam and i am able to do all in relation to web development ,i got a lot of skills on this field and i am looking forward to improving myself.",
+  heroTitle: "Wine worth sharing.",
+  heroText: "Carefully chosen reds, whites, rosés and sparkling wines, delivered to your door countrywide.",
+
+  about: [
+    "Jais Wine & Company is a wine merchant built around good bottles and honest advice.",
+    "When it comes to making wine we are the ones, count on us and we will not disappoint you."
+  ],
+
+   wines: [
+    { name: "Cabernet Sauvignon", type: "Red",       origin: "South Africa", note: "Full-bodied, dark berries, soft oak.", price: 2800, image: "wine 1.jpg" },
+    { name: "Merlot",             type: "Red",       origin: "Chile",        note: "Smooth and plum-rich, easy to drink.",  price: 2400, image: "wine 2.jpg" },
+    { name: "Chardonnay",         type: "White",     origin: "France",       note: "Crisp apple, light butter finish.",     price: 3200, image: "white wine.jpg" },
+    { name: "Sauvignon Blanc",    type: "White",     origin: "New Zealand",  note: "Fresh citrus and tropical fruit.",      price: 2900, image: "wine 3.jpg" },
+    { name: "Provence Rosé",      type: "Rosé",      origin: "France",       note: "Pale, dry, strawberry and melon.",      price: 3000, image: "rose wine.jpg" },
+    { name: "Prosecco Brut",      type: "Sparkling", origin: "Italy",        note: "Lively bubbles, green apple, pear.",    price: 3500, image: "sparkling.jpg" }
+  ],
   contact: {
-    phone: "+254100163120",
-    email: "miriammacharia@gmail.com",
-    whatsapp: "+254100163120",    
+    phone: "+254 100163120",
+    whatsapp: "254100163120",
+    email: "orders@jaiswine.com",
+    address: "Nairobi, Kenya",
+    hours: "Mon–Sat, 9am–7pm"
   }
 };
 
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* ============================================================
+   Page logic
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const money = n => `${SITE.currency} ${n.toLocaleString()}`;
 
-// Basic text
-$("#brand").textContent = CONFIG.name;
-$("#heroName").textContent = CONFIG.name;
-$("#footName").textContent = CONFIG.name;
-$("#heroIntro").textContent = CONFIG.intro;
-$("#aboutText").textContent = CONFIG.about;
-$("#year").textContent = new Date().getFullYear();
-document.title = CONFIG.name + " | Portfolio";
+$("heroTitle").textContent = SITE.heroTitle;
+$("heroText").textContent = SITE.heroText;
+$("year").textContent = new Date().getFullYear();
 
-// Profile photo
-const img = $("#profileImg"), photoBox = $(".hero-photo");
-if (CONFIG.photo) {
-  img.src = CONFIG.photo;
-  img.onload = () => photoBox.classList.add("has-img");
-  img.onerror = () => { $("#photoFallback").innerHTML = "Photo not found:<br>" + CONFIG.photo; };
-} else {
-  img.removeAttribute("src");
-}
-
-// Typing animation
-(function typing() {
-  const el = $("#typed"), words = CONFIG.roles;
-  let w = 0, c = 0, del = false;
-  (function tick() {
-    const word = words[w];
-    el.textContent = word.slice(0, c);
-    if (!del && c === word.length) { del = true; return setTimeout(tick, 1400); }
-    if (del && c === 0) { del = false; w = (w + 1) % words.length; }
-    c += del ? -1 : 1;
-    setTimeout(tick, del ? 45 : 90);
-  })();
-})();
-
-// Facts
-CONFIG.facts.forEach(f => {
-  const d = document.createElement("div");
-  d.className = "fact";
-  d.innerHTML = "<b></b><span></span>";
-  $("b", d).textContent = f.value;
-  $("span", d).textContent = f.label;
-  $("#facts").appendChild(d);
+SITE.about.forEach(t => {
+  const p = document.createElement("p");
+  p.textContent = t;
+  $("aboutText").appendChild(p);
 });
 
-// Projects + filter buttons
-const cats = ["All", ...new Set(CONFIG.projects.map(p => p.category))];
-cats.forEach((c, i) => {
-  const b = document.createElement("button");
-  b.className = "chip" + (i === 0 ? " on" : "");
-  b.textContent = c;
-  b.onclick = () => {
-    $$(".chip").forEach(x => x.classList.remove("on"));
-    b.classList.add("on");
-    $$(".card").forEach(card => card.classList.toggle("hide", c !== "All" && card.dataset.cat !== c));
+const types = ["All", ...new Set(SITE.wines.map(w => w.type))];
+let activeType = "All";
+
+function renderFilters() {
+  $("filters").innerHTML = "";
+  types.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = t;
+    b.setAttribute("aria-pressed", t === activeType);
+    b.onclick = () => { activeType = t; renderFilters(); renderWines(); };
+    $("filters").appendChild(b);
+  });
+}
+
+function renderWines() {
+  $("wineGrid").innerHTML = "";
+  SITE.wines.filter(w => activeType === "All" || w.type === activeType).forEach(w => {
+    const card = document.createElement("article");
+    card.className = "card " + w.type;
+        card.innerHTML = `<img alt=""><h3></h3><div class="type"></div><p></p><div class="price"></div><button type="button">Order this wine</button>`;
+    const img = card.querySelector("img");
+    if (w.image) {
+  img.src = w.image;
+  img.alt = w.name + " bottle";
+  img.onerror = () => {
+    const msg = document.createElement("div");
+    msg.textContent = "Photo not found: " + w.image;
+    msg.style.cssText = "color:#a3162b;font-size:.85rem";
+    img.replaceWith(msg);
   };
-  $("#filters").appendChild(b);
-});
-
-CONFIG.projects.forEach((p, i) => {
-  const card = document.createElement("article");
-  card.className = "card";
-  card.dataset.cat = p.category;
-  card.style.animationDelay = (i * 0.08) + "s";
-  card.innerHTML =
-    '<div class="thumb"></div><div class="card-body"><span class="tag"></span><h3></h3><p></p></div>';
-  $(".tag", card).textContent = p.category;
-  $("h3", card).textContent = p.title;
-  $("p", card).textContent = p.text;
-
-  const thumb = $(".thumb", card);
-  if (p.image) {
-    const im = new Image();
-    im.src = p.image; im.alt = p.title; im.loading = "lazy";
-    im.onerror = () => { thumb.innerHTML = '<div class="ph">Image not found:<br>' + p.image + '</div>'; };
-    thumb.appendChild(im);
-  } else {
-    thumb.innerHTML = '<div class="ph">Your project image<br><small>set image in CONFIG.projects</small></div>';
-  }
-  if (p.link) {
-    const a = document.createElement("a");
-    a.className = "link"; a.href = p.link; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = "View project →";
-    a.onclick = e => e.stopPropagation();
-    $(".card-body", card).appendChild(a);
-  }
-  card.onclick = () => openBox(p);
-  $("#projects").appendChild(card);
-});
-
-// Lightbox
-const box = $("#lightbox");
-function openBox(p) {
-  if (!p.image) return;
-  $("img", box).src = p.image;
-  $("#lbCaption").textContent = p.title;
-  box.classList.add("on");
+} else { img.remove(); }
+    card.querySelector("h3").textContent = w.name;
+    card.querySelector(".type").textContent = `${w.type} · ${w.origin}`;
+    card.querySelector("p").textContent = w.note;
+    card.querySelector(".price").textContent = `${money(w.price)} per bottle`;
+    card.querySelector("button").onclick = () => {
+      $("wine").value = w.name;
+      updateTotal();
+      $("order").scrollIntoView({ behavior: "smooth" });
+      $("qty").focus({ preventScroll: true });
+    };
+    $("wineGrid").appendChild(card);
+  });
 }
-box.onclick = () => box.classList.remove("on");
-document.addEventListener("keydown", e => { if (e.key === "Escape") box.classList.remove("on"); });
 
-// Skills
-CONFIG.skills.forEach(s => {
-  const d = document.createElement("div");
-  d.innerHTML = '<div class="skill-top"><span></span><span></span></div><div class="bar"><i></i></div>';
-  const [n, v] = $$("span", d);
-  n.textContent = s.name; v.textContent = s.level + "%";
-  $("I am able to do a lot in relation to technology", d).dataset.level = s.level;
-  $("I can develop websites ,I can also test the already made websites").appendChild(d);
+SITE.wines.forEach(w => {
+  const o = document.createElement("option");
+  o.value = w.name;
+  o.textContent = `${w.name} (${w.type}) – ${money(w.price)}`;
+  $("wine").appendChild(o);
 });
 
-// Contact list
-const c = CONFIG.contact, list = $("#contactList");
-function row(label, html) { list.insertAdjacentHTML("beforeend", "<li><span>" + label + "</span>" + html + "</li>"); }
-if (c.phone) row("Phone", '<a href="tel:0119163120' + c.phone.replace(/\s/g, "") + '">' + c.phone + "</a>");
-if (c.email) row("Email", '<a href="mailto:miriammacharia@gmail.com' + c.email + '">' + c.email + "</a>");
-if (c.whatsapp) row("WhatsApp", '<a href="https://wa.me/' + c.whatsapp + '" target="_blank" rel="noopener">Chat with me</a>');
-if (c.instagram) row("Instagram", '<a href="' + c.instagram + '" target="_blank" rel="noopener">Follow me</a>');
+function updateTotal() {
+  const wine = SITE.wines.find(w => w.name === $("wine").value);
+  const qty = Math.max(0, parseInt($("qty").value, 10) || 0);
+  $("total").textContent = wine ? `Total: ${money(wine.price * qty)}` : "";
+}
+$("wine").onchange = updateTotal;
+$("qty").oninput = updateTotal;
 
-// Contact form: opens the visitor's email app with the message filled in
-$("#form").addEventListener("submit", e => {
+$("orderForm").addEventListener("submit", e => {
   e.preventDefault();
-  const d = new FormData(e.target);
-  const body = d.get("message") + "\n\nFrom: " + d.get("name") + " (" + d.get("email") + ")";
-  location.href = "mailto:" + c.email + "?subject=" + encodeURIComponent("Message from " + d.get("name")) +
-    "&body=" + encodeURIComponent(body);
-  $("#msg").textContent = "Opening your email app...";
+  const wine = SITE.wines.find(w => w.name === $("wine").value);
+  const qty = parseInt($("qty").value, 10);
+  const name = $("name").value.trim();
+  const phone = $("phone").value.trim();
+  const address = $("address").value.trim();
+
+  if (!name || !phone || !address) { $("error").textContent = "Please fill in your name, phone number and delivery address."; return; }
+  if (!qty || qty < 1) { $("error").textContent = "Enter at least 1 bottle."; return; }
+  $("error").textContent = "";
+
+  const total = money(wine.price * qty);
+  const msg =
+`New order – Jais Wine & Company
+Wine: ${wine.name} x ${qty}
+Total: ${total}
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
+Notes: ${$("notes").value.trim() || "None"}`;
+
+  const c = SITE.contact;
+  const box = $("confirm");
+  box.hidden = false;
+  box.innerHTML = `<h3>Almost done, ${name.replace(/</g, "&lt;")}</h3>
+    <p>Your order for ${qty} × ${wine.name} (${total}) is ready. Tap a button below to send it to us.</p>`;
+
+  if (c.whatsapp) {
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.textContent = "Send on WhatsApp";
+    a.target = "_blank"; a.rel = "noopener";
+    a.href = `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(msg)}`;
+    box.appendChild(a);
+  }
+  if (c.email) {
+    const m = document.createElement("a");
+    m.className = "btn";
+    m.style.marginLeft = ".6rem";
+    m.textContent = "Send by email";
+    m.href = `mailto:${c.email}?subject=${encodeURIComponent("New order – " + name)}&body=${encodeURIComponent(msg)}`;
+    box.appendChild(m);
+  }
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
 
-// Dark / light mode (remembered if the browser allows it)
-const root = document.documentElement, btn = $("#themeBtn");
-function setTheme(t) {
-  root.dataset.theme = t;
-  btn.textContent = t === "dark" ? "☀" : "☾";
-  try { localStorage.setItem("theme", t); } catch (e) {}
-}
-let saved = null;
-try { saved = localStorage.getItem("theme"); } catch (e) {}
-setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-btn.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+const c = SITE.contact;
+const rows = [
+  ["Phone", c.phone, c.phone && `tel:${c.phone.replace(/\s/g, "")}`],
+  ["WhatsApp", c.whatsapp && "Chat with us", c.whatsapp && `https://wa.me/${c.whatsapp}`],
+  ["Email", c.email, c.email && `mailto:${c.email}`],
+  ["Address", c.address],
+  ["Hours", c.hours]
+];
+rows.forEach(([label, text, href]) => {
+  if (!text) return;
+  const li = document.createElement("li");
+  const s = document.createElement("span");
+  s.textContent = label;
+  li.appendChild(s);
+  if (href) { const a = document.createElement("a"); a.href = href; a.textContent = text; li.appendChild(a); }
+  else li.appendChild(document.createTextNode(text));
+  $("contactList").appendChild(li);
+});
 
-// Scroll reveal + skill bars
-const io = new IntersectionObserver(es => es.forEach(en => {
-  if (!en.isIntersecting) return;
-  en.target.classList.add("in");
-  $$("i[data-level]", en.target).forEach(i => i.style.width = i.dataset.level + "%");
-  io.unobserve(en.target);
-}), { threshold: .15 });
-$$(".reveal").forEach(el => io.observe(el));
+renderFilters();
+renderWines();
+updateTotal();
